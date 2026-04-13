@@ -1,35 +1,53 @@
-# bbGesture [English](https://github.com/RealCorebb/bbGesture/blob/main/README_EN.md "English")
+﻿# bbGesture
 
-![image](https://github.com/RealCorebb/bbGesture/blob/main/IMG/bbGesture.jpg?raw=true)
+[English README](./README_EN.md)
 
-## 可穿透物体的隔空手势传感器
+![bbGesture](https://github.com/RealCorebb/bbGesture/blob/main/IMG/bbGesture.jpg?raw=true)
 
-我以前做过支持手势交互的嵌入式作品，但市面上普遍的光学手势传感器需外露，影响美观。如今，我动手制作了一款可穿透物体的手势传感器，可以隔着物体隔空检测到手并识别手势动作，甚至支持 3D 定位。
+## 项目简介
 
-😄[爱发电](https://afdian.com/a/kuruibb "爱发电")  （已更新此图文教程）  
-🐧QQ 群（仅供交流）：647186542  
-🐦[Twitter](https://twitter.com/RealCorebb "@RealCorebb") @RealCorebb  
-🧵[Threads](https://www.threads.net/@coreoobb "@coreoobb") @coreoobb  
-▶️ 本期视频(Video): [Youtube](https://youtu.be/Or8UPq3nDdc "Youtube") | [ Bilibili](https://www.bilibili.com/video/BV1r6PceuEDK " Bilibili")
+`bbGesture` 是一个基于 `Microchip MGC3130` 的隔空手势传感器项目。
+相比常见需要外露的光学手势方案，这套方案可将电极隐藏在外壳后方，实现更好的一体化外观，同时支持基础手势识别与位置数据输出。
 
-# 禁止搬运到 Gitee
+## 项目包含内容
 
-Designed By Corebb With Love From bbRealm!
+- 传感器 PCB 设计资料（原理图、Gerber、BOM）
+- Arduino 示例程序（手势识别、位置输出等）
+- 电脑端测试脚本
+- 配套库文件
 
-# 目录结构：
+## 目录结构
 
-**Arduino** Arduino 示例程序，用于单片机使用该手势传感器的场景  
-**Libs** Arduino 库，基于 DFRobot 的库修改而来 https://github.com/DFRobot/DFRobot_MGC3130  
-**PC_Tools** PC 端的 DEMO 应用软件  
-**PCB** PCB 原理图、Gerber 制板文件、BOM
+- `Arduino/`：Arduino 示例工程
+- `Libs/`：依赖库（基于 DFRobot_MGC3130 修改）
+- `PCB/`：传感器板相关硬件资料（BOM、Gerber、原理图）
+- `PC_Tools/`：电脑端 Demo 与辅助工具
+- `IMG/`：项目图片
 
-# 参考资料：
+## 快速开始
 
-芯片是 Microchip 的 MGC3130  
-[GestIC 技术基础](https://www.microchip.com/en-us/products/touch-and-gesture/3d-gestures/gestic-technology-basics)（这个是原理、介绍页）  
+1. 按 `PCB/` 中资料制作并焊接传感器板。
+2. 准备 USB-I2C 桥接板（或兼容方案），确保可与 MGC3130 通讯。
+3. 在 Arduino IDE 中导入 `Libs/DFRobot_MGC3130.zip`。
+4. 打开 `Arduino/` 下示例，按你的硬件连接修改引脚并上传。
+5. 通过串口或 `PC_Tools/` 脚本验证手势与位置数据。
 
-[芯片 MGC3130 资料页](https://www.microchip.com/en-us/product/mgc3130)（下方 Documentation 包含所有你要找但又找不到的资料）  
+## 硬件说明
 
-官方的硬件参考设计  
-[GestIC 硬件参考 V1.0.5](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/BoardDesignFiles/GestICHardwareReferencesV1.0.5.zip)（内含 USB 转 I²C 模块）  
+- 核心芯片：`MGC3130`
+- 通讯接口：`I2C`（并使用 `TS`/`MCLR` 等控制线）
+- 推荐搭配：USB-I2C 桥接板用于上位机调试与固件参数配置
 
+## 参考资料
+
+- GestIC 技术简介：
+  https://www.microchip.com/en-us/products/touch-and-gesture/3d-gestures/gestic-technology-basics
+- MGC3130 产品页：
+  https://www.microchip.com/en-us/product/mgc3130
+- 官方硬件参考包（含 USB-I2C 参考设计）：
+  https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/BoardDesignFiles/GestICHardwareReferencesV1.0.5.zip
+
+## 致谢
+
+项目灵感与基础资料来自原作者开源工作，在此致谢。
+如果你基于本项目二次开发，欢迎保留来源信息并分享你的改进。

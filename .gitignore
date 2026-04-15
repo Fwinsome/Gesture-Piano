@@ -1,0 +1,9 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# GSD runtime temp/lock files
+.planning/.lock
+.planning/*.lock
+.planning/*.tmp.*
+.planning/**/*.tmp.*

@@ -19,6 +19,7 @@ constexpr unsigned long DATA_STREAM_INTERVAL_MS = 30;
 constexpr bool ENABLE_DEBUG_STREAM = true;
 
 const uint16_t NOTE_FREQUENCIES[ZONE_COUNT] = {262, 294, 330, 349, 392};
+const char *NOTE_NAMES[ZONE_COUNT] = {"C", "D", "E", "F", "G"};
 
 // Replace these values with your measured values after the first calibration pass.
 uint16_t X_MIN = 5000;
@@ -80,6 +81,16 @@ void startToneForZone(int zone) {
 
 void stopTone() {
   ledcWriteTone(LEDC_CHANNEL, 0);
+}
+
+void activateZone(int zone) {
+  startToneForZone(zone);
+  maybePrintZoneChange(zone);
+  pianoState.currentZone = zone;
+  pianoState.currentFrequency = NOTE_FREQUENCIES[zone];
+  pianoState.isActive = true;
+  pianoState.candidateZone = -1;
+  pianoState.candidateZoneSamples = 0;
 }
 
 void setIdleState(float filteredX) {
@@ -162,6 +173,8 @@ void maybePrintZoneChange(int zone) {
   }
   Serial.print("Zone: ");
   Serial.print(zone + 1);
+  Serial.print(" Note: ");
+  Serial.print(NOTE_NAMES[zone]);
   Serial.print(" Freq: ");
   Serial.println(NOTE_FREQUENCIES[zone]);
 }
@@ -187,12 +200,7 @@ void maybeSwitchZone(int nextZone) {
     return;
   }
 
-  startToneForZone(nextZone);
-  maybePrintZoneChange(nextZone);
-  pianoState.currentZone = nextZone;
-  pianoState.currentFrequency = NOTE_FREQUENCIES[nextZone];
-  pianoState.candidateZone = -1;
-  pianoState.candidateZoneSamples = 0;
+  activateZone(nextZone);
 }
 
 void updatePianoState(const SensorSample &sample) {
@@ -222,16 +230,12 @@ void updatePianoState(const SensorSample &sample) {
     const int nextZone = zoneFromX(nextFilteredX);
 
     if (!pianoState.isActive) {
-      startToneForZone(nextZone);
-      maybePrintZoneChange(nextZone);
-      pianoState.currentZone = nextZone;
-      pianoState.currentFrequency = NOTE_FREQUENCIES[nextZone];
-      pianoState.isActive = true;
-      pianoState.candidateZone = -1;
-      pianoState.candidateZoneSamples = 0;
+      activateZone(nextZone);
       return;
     }
 
+    // Staying inside the same zone keeps the current note held; we only switch
+    // after the candidate zone is stable for multiple samples.
     maybeSwitchZone(nextZone);
     return;
   }

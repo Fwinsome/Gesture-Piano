@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 
 ZONE_COUNT = 5
+NOTE_NAMES = ("C", "D", "E", "F", "G")
 NOTE_FREQUENCIES = (262, 294, 330, 349, 392)
 
 
@@ -41,6 +42,19 @@ def zone_from_x(raw_x: float, config: GesturePianoConfig) -> int:
     return max(0, min(ZONE_COUNT - 1, zone))
 
 
+def idle_state(filtered_x: float) -> GesturePianoState:
+    return GesturePianoState(filtered_x=filtered_x)
+
+
+def activate_zone(zone: int, filtered_x: float) -> GesturePianoState:
+    return GesturePianoState(
+        filtered_x=filtered_x,
+        current_zone=zone,
+        current_frequency=NOTE_FREQUENCIES[zone],
+        is_active=True,
+    )
+
+
 def update_state(
     current: GesturePianoState,
     *,
@@ -50,7 +64,7 @@ def update_state(
     config: GesturePianoConfig,
 ) -> GesturePianoState:
     if not has_position:
-        return GesturePianoState(filtered_x=current.filtered_x)
+        return idle_state(current.filtered_x)
 
     if current.is_active:
         filtered_x = smooth_x(current.filtered_x, raw_x, config.smoothing_alpha)
@@ -58,18 +72,13 @@ def update_state(
         filtered_x = float(raw_x)
 
     if raw_z >= config.z_off:
-        return GesturePianoState(filtered_x=filtered_x)
+        return idle_state(filtered_x)
 
     if raw_z <= config.z_on:
         zone = zone_from_x(filtered_x, config)
 
         if not current.is_active:
-            return GesturePianoState(
-                filtered_x=filtered_x,
-                current_zone=zone,
-                current_frequency=NOTE_FREQUENCIES[zone],
-                is_active=True,
-            )
+            return activate_zone(zone, filtered_x)
 
         if zone == current.current_zone:
             return GesturePianoState(
@@ -102,14 +111,7 @@ def update_state(
                 candidate_zone_samples=next_count,
             )
 
-        return GesturePianoState(
-            filtered_x=filtered_x,
-            current_zone=zone,
-            current_frequency=NOTE_FREQUENCIES[zone],
-            is_active=True,
-            candidate_zone=-1,
-            candidate_zone_samples=0,
-        )
+        return activate_zone(zone, filtered_x)
 
     return GesturePianoState(
         filtered_x=filtered_x,

@@ -41,6 +41,42 @@ Machine-readable serial schema is documented in:
 python D:\Gesture\gesture-piano-core\tools\logic_reference\logic_reference_test.py
 ```
 
+## Phase 2 Validation
+
+Use this before changing single-note interaction behavior:
+
+```powershell
+python D:\Gesture\gesture-piano-core\tools\validation\phase2_validation_test.py
+```
+
+## Phase 3 Validation
+
+Use this before changing the Mac MIDI bridge behavior:
+
+```powershell
+python D:\Gesture\gesture-piano-core\tools\validation\phase3_validation_test.py
+```
+
+## Phase 4 Validation
+
+Use this before changing the local visualization and tuning window:
+
+```powershell
+python D:\Gesture\gesture-piano-core\tools\validation\phase4_validation_test.py
+```
+
+## First Run
+
+Canonical GarageBand first-run path:
+
+- `gesture-piano-core/docs/first_run_garageband.md`
+
+## Demo Prep
+
+Checklist before showing the project:
+
+- `gesture-piano-core/docs/demo_runbook.md`
+
 ## Phase Alignment
 
 This repository layout follows Phase 1 decisions in:
